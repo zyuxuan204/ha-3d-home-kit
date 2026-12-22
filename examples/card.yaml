@@ -1,0 +1,10 @@
+type: custom:openhome-scene
+title: 我的家
+enable_control: false
+enable_appliances: false
+bindings:
+  "0": light.example_living_strip
+  "1": switch.example_dining_lamp
+  "21": light.example_bedside
+  "37": light.example_stairs
+  "38": light.example_hall
