@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>试用一键匹配</title>
+<style>body{font:15px system-ui;background:#eef3f8;margin:auto;padding:18px;max-width:560px}main{padding:18px;background:white;border-radius:22px}button{padding:10px;border-radius:12px;border:none;background:#183556;color:white}pre{overflow:auto}</style>
+<p>本机演练 · 虚构设备，不连接 HA</p>
+<main><openhome-scene-editor></openhome-scene-editor><pre></pre><button>模拟断线</button></main>
+<script src="../dist/ha-3d-home-kit.js"></script><script>
+const editor=document.querySelector('openhome-scene-editor'),output=document.querySelector('pre')
+const sample=(friendly_name,state='off')=>({attributes:{friendly_name},state})
+const states={'light.strip':sample('客厅灯带'),'light.table':sample('餐桌吊灯'),'light.sofa':sample('沙发轨道'),'switch.a':sample('书房灯带'),'switch.b':sample('书房灯带'),'light.hall':sample('二楼走廊灯','unavailable'),'climate.main':sample('主卧空调'),'cover.shade':sample('客厅梦幻帘','open')}
+editor.hass={states};editor.setConfig({type:'custom:openhome-scene'})
+editor.addEventListener('config-changed',e=>output.textContent=JSON.stringify(e.detail.config,null,2))
+document.querySelector('button').onclick=()=>{editor.hass={states:{},connected:false}}
+</script></html>
