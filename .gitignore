@@ -1,5 +1,6 @@
 node_modules/
-dist/
+dist/*
+!dist/ha-3d-home-kit.js
 private/
 .env*
 *.local.*
