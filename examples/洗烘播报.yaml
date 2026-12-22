@@ -1,0 +1,183 @@
+alias: 洗烘完成 · 小爱提醒
+description: 只认同一台小天鹅从运行到结束。音箱、音量和免打扰时段在示例面板的洗烘区设置。
+mode: queued
+max: 4
+triggers:
+  - trigger: template
+    id: wash
+    value_template: >-
+      {%- set ns = namespace(s=[]) -%}
+      {%- for e in expand(integration_entities('midea') | select('match','^sensor[.]') | list)
+           if device_attr(e.entity_id,'model') == 'Front Load Washer' -%}
+        {%- set o = e.attributes.get('options', []) or [] -%}
+        {%- if 'start' in o and 'end' in o and 'fault' in o -%}
+          {%- set ns.s = ns.s + [e.state] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{ ns.s == ['end'] }}
+  - trigger: template
+    id: dry
+    value_template: >-
+      {%- set ns = namespace(s=[]) -%}
+      {%- for e in expand(integration_entities('midea') | select('match','^sensor[.]') | list)
+           if device_attr(e.entity_id,'model') == 'Clothes Dryer' -%}
+        {%- set o = e.attributes.get('options', []) or [] -%}
+        {%- if 'start' in o and 'end' in o and 'fault' in o -%}
+          {%- set ns.s = ns.s + [e.state] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{ ns.s == ['end'] }}
+conditions: []
+actions:
+  - alias: 排除手动运行、断线恢复、暂停、故障和待机
+    condition: template
+    value_template: >-
+      {{ trigger is defined and trigger.platform == 'template' and trigger.id in ['wash','dry']
+         and trigger.from_state is not none and trigger.to_state is not none
+         and trigger.from_state.state == 'start' and trigger.to_state.state == 'end'
+         and trigger.entity_id in integration_entities('midea')
+         and device_attr(trigger.entity_id,'model') == ('Front Load Washer' if trigger.id == 'wash' else 'Clothes Dryer')
+         and 0 <= as_timestamp(now()) - as_timestamp(trigger.to_state.last_changed) < 60 }}
+  - variables:
+      raw: "{{ states('input_text.openhome_laundry') }}"
+      pref: "{{ raw.split('|') }}"
+  - alias: 验证配置和两个独立的提醒开关
+    condition: template
+    value_template: >-
+      {{ raw is match('^v1[|][01][|][01][|](客厅|书房|主卧)[|]([1-9]|[1-5][0-9]|60)[|]([1-9]|[12][0-9]|30)[|](([01][0-9]|2[0-3]):[0-5][0-9][|]){3}[01]([|]1)?$') and pref[1 if trigger.id == 'wash' else 2] == '1'
+         and pref[5]|int <= pref[4]|int
+         and (pref[6] < pref[7] < pref[8] or pref[7] < pref[8] < pref[6] or pref[8] < pref[6] < pref[7]) }}
+  - variables:
+      phase: >-
+        {%- set t = as_local(trigger.to_state.last_changed).strftime('%H:%M') -%}
+        {%- set soft, silent, day = pref[6], pref[7], pref[8] -%}
+        {%- set mute = silent <= t < day if silent < day else (t >= silent or t < day) -%}
+        {%- set low = soft <= t < silent if soft < silent else (t >= soft or t < silent) -%}
+        {{ 'mute' if mute else 'soft' if low else 'day' }}
+      dequeued: >-
+        {%- set t = now().strftime('%H:%M') -%}
+        {%- set soft, silent, day = pref[6], pref[7], pref[8] -%}
+        {%- set mute = silent <= t < day if silent < day else (t >= silent or t < day) -%}
+        {%- set low = soft <= t < silent if soft < silent else (t >= soft or t < silent) -%}
+        {{ 'mute' if mute else 'soft' if low else 'day' }}
+  - alias: 免打扰期间不调音、不播报、不排到早晨补播
+    condition: template
+    value_template: "{{ phase in ['day','soft'] and dequeued == phase }}"
+  - variables:
+      voices: >-
+        {%- set ns = namespace(ids=[]) -%}
+        {%- for n in expand(integration_entities('xiaomi_home') | select('match','^notify[.]') | list)
+             if n.name.endswith('播放文本') and device_attr(n.entity_id,'model') == 'xiaomi.wifispeaker.lx06' -%}
+          {%- set room = device_attr(n.entity_id,'name_by_user') or device_attr(n.entity_id,'name') -%}
+          {%- if room in [pref[3] ~ '音响',pref[3] ~ '音箱'] -%}
+            {%- set ns.ids = ns.ids + [n.entity_id] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ ns.ids }}
+  - condition: template
+    value_template: "{{ voices | count == 1 and not is_state(voices[0],'unavailable') }}"
+  - variables:
+      talk: "{{ voices[0] }}"
+      players: "{{ device_entities(device_id(talk)) | select('match','^media_player[.]') | list }}"
+  - condition: template
+    value_template: "{{ players | count == 1 and players[0] in integration_entities('xiaomi_home') }}"
+  - variables:
+      player: "{{ players[0] }}"
+      old: "{{ state_attr(player,'volume_level') }}"
+      was_muted: "{{ state_attr(player,'is_volume_muted') }}"
+      permit_wake: "{{ pref | count == 11 and pref[10] == '1' }}"
+      skip: "{{ pref[9] == '1' or was_muted is true }}"
+  - alias: 尊重原有静音和播放状态
+    condition: template
+    value_template: >-
+      {{ old is number and 0 < old <= 1 and (was_muted is false or (was_muted is true and permit_wake and state_attr(player,'supported_features') | int(0) | bitwise_and(8) == 8))
+         and states(player) in (['on','idle','paused','standby'] if skip else ['on','idle','paused','standby','playing','buffering']) }}
+  - variables:
+      # LX06 的原始音量范围为 6–100。按实际档位向下取整，避免把音量抬高到上限以上。
+      cap: "{{ (pref[5] if phase == 'soft' else pref[4]) | int }}"
+      level: "{{ [old, [1, cap * 94 // 100] | max / 94] | min }}"
+      lower: "{{ old - level > 0.005 }}"
+  - alias: 只在需要时调低，等待音箱确认
+    if: "{{ lower }}"
+    then:
+      - action: media_player.volume_set
+        target:
+          entity_id: "{{ player }}"
+        data:
+          volume_level: "{{ level }}"
+        continue_on_error: true
+      - wait_template: "{{ (state_attr(player,'volume_level') | float(-1) - level) | abs <= 0.005 }}"
+        timeout: "00:00:05"
+        continue_on_timeout: true
+  - variables:
+      before_wake: >-
+        {%- set t = now().strftime('%H:%M') -%}
+        {%- set soft, silent, day = pref[6], pref[7], pref[8] -%}
+        {%- set mute = silent <= t < day if silent < day else (t >= silent or t < day) -%}
+        {%- set low = soft <= t < silent if soft < silent else (t >= soft or t < silent) -%}
+        {{ 'mute' if mute else 'soft' if low else 'day' }}
+      wake: >-
+        {{ was_muted is true and permit_wake and before_wake == phase
+           and raw == states('input_text.openhome_laundry') and not is_state(talk,'unavailable')
+           and states(player) in ['on','idle','paused','standby']
+           and (state_attr(player,'volume_level') | float(-1) - level) | abs <= 0.005 }}
+  - alias: 只在主动允许且音量已确认时临时解除静音
+    if: "{{ wake and state_attr(player,'is_volume_muted') is true }}"
+    then:
+      - action: media_player.volume_mute
+        target:
+          entity_id: "{{ player }}"
+        data:
+          is_volume_muted: false
+        continue_on_error: true
+      - wait_template: "{{ state_attr(player,'is_volume_muted') is false }}"
+        timeout: "00:00:04"
+        continue_on_timeout: true
+  - variables:
+      current: >-
+        {%- set t = now().strftime('%H:%M') -%}
+        {%- set soft, silent, day = pref[6], pref[7], pref[8] -%}
+        {%- set mute = silent <= t < day if silent < day else (t >= silent or t < day) -%}
+        {%- set low = soft <= t < silent if soft < silent else (t >= soft or t < silent) -%}
+        {{ 'mute' if mute else 'soft' if low else 'day' }}
+  - alias: 临播前再次核对时段、音量和同一台音箱
+    if:
+      - condition: template
+        value_template: >-
+          {{ (was_muted is false or wake) and current == phase and raw == states('input_text.openhome_laundry')
+             and device_id(talk) == device_id(player) and not is_state(talk,'unavailable')
+             and states(player) in (['on','idle','paused','standby'] if skip else ['on','idle','paused','standby','playing','buffering'])
+             and state_attr(player,'is_volume_muted') is false
+             and (state_attr(player,'volume_level') | float(-1) - level) | abs <= 0.005 }}
+    then:
+      - action: notify.send_message
+        target:
+          entity_id: "{{ talk }}"
+        data:
+          message: "{{ '衣服洗好了，记得及时取出，放进烘干机。' if trigger.id == 'wash' else '衣服烘好了，记得及时取出，叠好收起来。' }}"
+        continue_on_error: true
+      - delay: "00:00:12"
+  - alias: 恢复播报前的静音，确认后再恢复音量
+    if: "{{ was_muted is true and (wake or (lower and state_attr(player,'is_volume_muted') is false)) }}"
+    then:
+      - action: media_player.volume_mute
+        target:
+          entity_id: "{{ player }}"
+        data:
+          is_volume_muted: true
+        continue_on_error: true
+      - wait_template: "{{ state_attr(player,'is_volume_muted') is true }}"
+        timeout: "00:00:05"
+        continue_on_timeout: true
+  - alias: 没有人工改音量时恢复原音量
+    if:
+      - condition: template
+        value_template: >-
+          {{ lower and has_value(player) and state_attr(player,'is_volume_muted') == was_muted
+             and (state_attr(player,'volume_level') | float(-1) - level) | abs <= 0.005 }}
+    then:
+      - action: media_player.volume_set
+        target:
+          entity_id: "{{ player }}"
+        data:
+          volume_level: "{{ old }}"
