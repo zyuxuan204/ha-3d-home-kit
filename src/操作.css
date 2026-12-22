@@ -1,0 +1,59 @@
+/* 常驻两项动作。具体的克数、温度和定时仅在相应设备页显示。 */
+#sceneBox{container:module / inline-size}
+.sceneActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sceneActions button{justify-content:center;padding:0 3px;gap:clamp(5px,3cqw,12px);border-radius:15px;min-height:clamp(43px,6.6cqh,66px);font-weight:500;font-size:clamp(12px,5.4cqw,16px);background:linear-gradient(120deg,#74dcc41f,#90ddff0f);box-shadow:inset 0 0 0 1px #a2e7dc29}
+.sceneActions #darkScene{background:linear-gradient(120deg,#a6baff23,#baaaff0c);box-shadow:inset 0 0 0 1px #bfd0ff26}
+.sceneActions svg{color:#91e4d4;width:clamp(17px,8.4cqw,25px);stroke-width:1.6}
+#darkScene svg{color:#bacfff}
+.sceneActions button:disabled{opacity:.62}
+.sceneActions button:enabled:hover,.carePanel button:enabled:hover{filter:brightness(1.22);background-color:#b9e4ff17}
+.sceneActions #privateScene.running{background-color:#c7b28325;color:var(--amber)}
+#sceneStatus,#foodNote,#heatNote{display:block;font-size:12px;line-height:1.6;margin-top:9px;overflow-wrap:anywhere}
+#sceneStatus:empty,#foodNote:empty,#heatNote:empty{display:none}
+@container module (max-width:200px){.sceneActions button{flex-direction:column;min-height:59px}}
+.web .rail #frequent button{height:clamp(56px,8.7cqh,96px)}
+.web #favoriteBox #allLights{margin-top:clamp(6px,1.5cqh,16px)}
+.web .rail #acBox #acSummary,.web #favoriteBox #allLights{min-height:39px}
+#pcSound{font-size:12px;color:var(--sub);margin-top:8px}
+#pcSound summary{display:flex;align-items:center;gap:8px;padding:6px 3px;cursor:pointer;list-style:none}
+#pcSound summary::-webkit-details-marker{display:none}
+#pcSound summary span{margin-left:auto}
+#pcSound summary svg{width:15px;color:#9bc7f7}
+#pcSound summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(135deg);margin:0 3px 3px}
+#pcSound[open] summary:after{transform:rotate(-45deg);margin-bottom:-3px}
+#pcSound p{line-height:1.7;margin:7px 0}
+#pcSound kbd{color:#a1ecdf;font:inherit}
+.carePanel{background:linear-gradient(140deg,#bce7ff0c,#def7ff04);border:1px solid #c7e4ff18;border-radius:17px;padding:7px 12px 12px;margin-top:8px;font-size:13px;container:controls / inline-size}
+.careLine,.careStepper{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.careLine{min-height:52px}
+.careLine+.careLine{border-top:1px solid #e6f1ff11}
+.careLine span{font-weight:500;color:#bfd2e9}
+.carePanel button{padding:0 10px;min-height:35px;border-radius:11px;font-size:13px;background-color:#d4eaff12}
+.careStepper button{font-size:18px;padding:0;width:34px;font-weight:450}
+.careStepper b{min-width:60px;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.carePanel .carePrimary,.carePanel #heatPower{color:#9be8d9;background:linear-gradient(115deg,#82ebd323,#76d6ff0f);border:1px solid #a3edfc2b}
+.carePanel .carePrimary{width:100%;min-height:42px;margin-top:5px;font-weight:550}
+.carePanel button:disabled{opacity:.42}
+.carePanel button.confirm,.carePanel #heatPower.confirm,.carePanel .warn{color:#ffdb9c}
+.carePanel button.confirm{background-color:#ffd29020}
+.carePanel #heatPower.hot{background-color:#ffc97c19;color:#ffdfa7}
+@container controls (max-width:220px){
+ .careStepper button{width:29px}
+ .careStepper b{min-width:47px;font-size:13px}
+ .careLine{font-size:12px}
+}
+@container dashboard (max-height:800px){
+ .web #weatherBox #forecast{margin-top:6px}
+ .web #pcSound{margin-top:3px}
+ .web #quick #allLights{margin-top:5px}
+ .web #acStrip:has(.running){margin-top:3px}
+ .web #acStrip button.running{min-height:31px}
+ .web #choresUI{gap:10px;padding-block:14px}
+ .web #choresUI>div:first-child{padding-bottom:9px}
+ .web #workTabs button{min-height:34px}
+ .web #workClean h4{margin:14px 0 7px}
+ .web #choresUI .workList>div{padding:8px 10px}
+ .web #choresUI .workList{gap:5px}
+ .web .careLine{min-height:45px}
+ .web #workNote{padding-top:8px;font-size:11px}
+}
