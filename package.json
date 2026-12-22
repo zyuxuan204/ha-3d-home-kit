@@ -1,1 +1,1 @@
-{"name":"ha-3d-home-kit","version":"0.1.0","private":true,"scripts":{"build":"node src/构建.mjs","test":"npm run build && node test/check.mjs","start":"npm run build && node preview.mjs"},"dependencies":{"three":"0.160.0"}}
+{"name":"ha-3d-home-kit","version":"0.2.0","private":true,"scripts":{"build":"node src/构建.mjs","test":"npm run build && node test/check.mjs","start":"npm run build && node preview.mjs"},"dependencies":{"three":"0.160.0"}}
