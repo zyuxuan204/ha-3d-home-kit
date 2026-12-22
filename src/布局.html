@@ -1,0 +1,277 @@
+<section class="scene" id="homeShell">
+ <div id="sky" aria-hidden="true"><canvas id="horizon"></canvas><canvas id="precip"></canvas></div>
+ <main aria-label="一楼三维模型">
+  <button id="shade" disabled title="梦幻帘详情" aria-label="梦幻帘详情"><svg viewBox="0 0 24 24"><path d="M2 4H22M4 4V20H8L7 13Q11 8 10 4M20 4V20H16L17 13Q13 8 14 4M4 13H7M17 13H20"/></svg></button>
+  <button id="study" disabled title="书房窗帘 · 查看详情" aria-label="书房窗帘详情"></button>
+ </main>
+ <header>
+  <div class="badge"><div><b id="homeName">我的家</b><span id="floorName">一楼</span></div><small id="state" role="status">正在同步灯光</small></div>
+  <div class="tools" id="toolbar">
+   <button id="pins" aria-label="显示灯位" aria-pressed="true" title="显示或隐藏灯位"><svg viewBox="0 0 24 24"><path d="M9 17c0-3-3.5-3.6-3.5-8a6.5 6.5 0 0 1 13 0C18.5 13.4 15 14 15 17ZM10 20.5h4M10 10l2 2 2-2m-2 2v5"/></svg></button>
+   <button id="tone" title="切换模型日景与夜景，不操作灯光" aria-label="模型夜景" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>
+   <button id="home" title="复位视角" aria-label="复位视角"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1 7M3 4v6h6M14 9l2 4-5 2z"/></svg></button>
+   <button id="edit" aria-label="编辑小组件" title="编辑小组件"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m0-9h12M3 14h6"/></svg></button>
+   <button id="expand" aria-label="全屏显示" title="全屏显示"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+   <button id="air" aria-label="空调" title="空调" aria-controls="airUI"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="10" rx="3"/><path d="M6 10h12M7 17l-2 3m7-3v4m5-4 2 3"/></svg></button>
+   <button id="panel" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24"><path d="M4 7h3m4 0h9M4 17h9m4 0h3"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg>灯控</button>
+   <button id="viewOptions" class="webOnly" aria-label="显示与布局" aria-controls="displayUI" title="显示与布局"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+  </div>
+ </header>
+ <div class="smalltools">
+  <button id="smallEdit" aria-label="自定义侧栏" title="自定义侧栏"></button>
+  <button id="openQuick" aria-label="天气与常用开关" aria-expanded="false" aria-controls="quick"><span id="miniWeather">天气</span><span id="quickText">左侧栏</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button id="stripNow" disabled>客厅灯带</button>
+  <button id="openInfo" aria-expanded="false" aria-controls="devices"><span id="infoText">设备信息</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+ </div>
+ <div class="rail quick" id="quick" aria-label="天气与常用开关">
+  <div class="meteo" id="weatherBox">
+   <div class="timebar"><time id="clock"></time><div><b id="weekday"></b><small id="date"></small></div></div>
+   <button id="forecast" title="查看天气详情" aria-label="查看室外天气详情">
+    <span id="meteoIcon" aria-hidden="true"></span>
+    <span class="weatherline"><strong id="temp">—</strong><b id="condition">正在读取</b>
+     <small><svg viewBox="0 0 24 24"><path d="M12 2C10 6 5 11 5 15a7 7 0 1 0 14 0C19 11 14 6 12 2Z"/></svg><span id="humidity"></span></small></span>
+   </button>
+   <button id="weatherFx" title="只切换天气背景，保留天气读数" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9c2.5 0 4.5-1 6.5-3.5C13 1.5 16 4 16 6S14.5 9 13 9M2 13h16a3 3 0 1 0 0-6M5 17h7a2 2 0 1 1-2 2"/></svg><span>天气背景</span><i aria-hidden="true"></i></button>
+  </div>
+  <div class="switches" id="favoriteBox"><h3><span id="favoriteTitle">一楼常用</span><button id="pick" aria-label="添加或移除常用开关" title="编辑常用开关"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></h3><div id="frequent" role="group" aria-label="常用开关"></div>
+   <button class="webOnly" id="allLights" aria-label="全屋灯光" aria-controls="drawer"><svg viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-9a7 7 0 1 1 14 0c0 5-4 6-4 9ZM10 21h4M9 10l3 3 3-3m-3 3v4"/></svg><b>全屋灯光</b><small id="allCount"></small><span>›</span></button>
+  </div>
+  <div id="acBox"><button id="acSummary" aria-label="各房间空调"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="10" rx="3"/><path d="M6 10h12M7 17l-2 3m7-3v4m5-4 2 3"/></svg><b id="acTitle">一楼空调</b><small id="acCount">同步中</small><span>›</span></button><div id="acStrip"></div></div>
+  <div id="sceneBox">
+   <div class="sceneActions" role="group" aria-label="一键操作">
+    <button id="privateScene" aria-label="一键隐私模式" title="合上客厅帘布，再将叶片调至 100%" disabled><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm4 0v16m4-16v16m4-16v16"/></svg><span>隐私模式</span></button>
+    <button id="darkScene" aria-label="一键全屋关灯" title="只关闭面板已匹配的照明，保留消防通道灯" disabled><svg viewBox="0 0 24 24"><path d="m3 3 18 18M8 16c0-3-3-3-3-7q0-1 .4-2M9 3.6A7 7 0 0 1 17.6 14M8 16h7m-6 3h6m-5 2.5h4"/></svg><span>全屋关灯</span></button>
+   </div>
+   <small id="sceneStatus" role="status"></small>
+  </div>
+  <div id="nowBox" hidden><h3>正在亮灯</h3><div id="nowRows"></div></div>
+  <div id="roomBox" hidden><h3>房间灯光</h3><div id="roomGrid"></div></div>
+ </div>
+ <div class="rail status" id="devices" aria-label="设备信息">
+  <div id="warmBox" class="appliance" hidden><button id="warmQuick" class="briefKey" aria-label="查看主卧水暖毯"><svg viewBox="0 0 24 24"><path d="M4 18h16v3H4zM7 14c4-5-4-6 0-11m5 11c4-5-4-6 0-11m5 11c4-5-4-6 0-11"/></svg><span>主卧水暖毯<small id="warmReading"></small></span><b id="warmSummary"></b></button></div>
+  <div class="roomlist" id="overviewBox"><h3><span class="narrowOnly" id="floorTitle">一楼状态</span><span class="webOnly">一楼窗帘</span></h3>
+   <button id="lampInfo"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM9 15h6"/></svg><span>照明</span><span class="gauge" aria-hidden="true" id="lampInfoBar"></span><b>—</b></button>
+   <button id="livingCover"><svg viewBox="0 0 24 24"><path d="M2 4h20M4 7v13l3-2V7m3 0v13l3-2V7m3 0v13l3-2V7"/></svg><span><em class="webOnly">客厅</em>梦幻帘</span><span class="gauge" aria-hidden="true" id="livingCoverBar"></span><b>—</b></button>
+   <div class="webOnly coverRow" id="livingActions" role="group" aria-label="客厅帘布"></div>
+   <button id="officeCover"><svg viewBox="0 0 24 24"><path d="M2 4H22M4 4V20H8L7 13Q11 8 10 4M20 4V20H16L17 13Q13 8 14 4M4 13H7M17 13H20"/></svg><span>书房窗帘</span><span class="gauge" aria-hidden="true" id="officeCoverBar"></span><b>—</b></button>
+   <div class="webOnly coverRow" id="officeActions" role="group" aria-label="书房帘布"></div>
+   <small id="issues"></small>
+  </div>
+  <div id="musicBox" class="appliance">
+   <h3 class="narrowOnly">小爱音箱<small id="speakerSummary"></small></h3>
+   <div id="zoneKeys"></div>
+   <button id="soundQuick" class="briefKey webOnly" aria-label="查看小爱音箱"><i class="speakerArt" aria-hidden="true"><i></i></i><span><strong id="soundQuickTitle">小爱音箱</strong><small id="soundQuickState"></small></span><b id="soundVol"></b></button>
+  </div>
+  <div id="choresBox" class="appliance">
+   <h3 class="narrowOnly">家务与打印<small id="attention"></small></h3>
+   <div id="workKeys" class="narrowOnly"></div>
+   <button class="briefKey webOnly" id="dailyQuick" aria-label="家电与宠物"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M8 13q0-4 4-1 4-3 4 1 0 2-4 5-4-3-4-5Z"/></svg><span>家电与宠物</span><b id="dailySummary"></b></button>
+  </div>
+  <div class="machines" id="hostBox">
+   <button class="host" id="server" aria-label="家庭服务器配置"><span class="render" id="nasArt"></span><span class="specs"><strong>家庭服务器</strong><span id="metersTitle">未配置</span><span id="cpuValue">CPU —</span><small id="ramValue">内存 —</small></span></button>
+  </div>
+  <div class="machines" id="printerBox">
+   <button class="host" id="printQuick" aria-label="查看打印台">
+    <span class="render" id="printerArt"></span><span class="specs"><strong>3D 打印机</strong><span id="printerUsage">插座功率 —</span><span id="printerMeta"></span><small id="printerJob"></small></span>
+   </button>
+  </div>
+  <div class="machines" id="laundryBox">
+   <button class="host" id="laundryQuick" aria-label="查看洗衣机和烘干机">
+    <span class="render" id="laundryArt"></span><span class="specs"><strong>洗衣与烘干</strong><span class="washRow">洗衣机<b id="washSummary">—</b></span><span class="washRow">烘干机<b id="drySummary">—</b></span><small id="laundryEnd"></small></span>
+   </button>
+  </div>
+  <div id="linkState"><span>Home Assistant</span><b id="liveState"></b></div>
+ </div>
+ <aside id="reportUI" hidden>
+  <div><b id="reportTitle"></b><button id="reportBack" aria-label="返回上一级">×</button></div>
+  <div id="reportTop"><small id="reportCaption"></small><strong id="reportNumber"></strong><span id="reportMeta"></span></div>
+  <div id="reportChoices" role="group"></div>
+  <div id="reportBody"></div>
+  <small id="reportNote" role="status"></small>
+  <button id="nativeReport">在 HA 中查看详情　›</button>
+ </aside>
+ <aside id="displayUI" hidden>
+  <div><b>显示与布局</b><button id="closeDisplay" aria-label="返回首页">×</button></div>
+  <h4>画面</h4>
+  <div id="displaySettings">
+   <button id="roomNames" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5h9l8 8-8 8-9-9z"/><circle cx="9" cy="10" r="1.5"/></svg>房间名称</button>
+  </div>
+  <h4>个性化</h4>
+   <div id="customSettings"><button id="editFromMenu">编辑小组件<span>›</span></button></div>
+ </aside>
+ <aside id="officeUI" hidden>
+  <div><b>书房窗帘</b><button id="closeOffice" aria-label="关闭书房窗帘面板">×</button></div>
+  <div id="officeArt" aria-hidden="true"><i></i><i></i></div>
+  <div id="officeMotor" class="coverRow"></div>
+  <label for="opening">帘布开度<b id="openingValue"></b></label>
+  <input id="opening" type="range" aria-label="书房帘布开度" min="0" max="100" value="0" step="1" disabled>
+  <small id="officeNote" role="status"></small>
+ </aside>
+ <aside id="speakerUI" hidden>
+  <div><b>小爱音箱</b><button id="closeSpeaker" aria-label="关闭音箱面板">×</button></div>
+  <div class="lifeTabs" id="soundTabs" role="tablist" aria-label="音箱房间"></div>
+  <div id="soundBody" role="tabpanel">
+   <div id="soundCover"><div class="speakerArt" aria-hidden="true"><i></i></div><div><small id="soundRoom"></small><strong id="soundState"></strong><span id="speakerHint"></span></div></div>
+   <div id="transport">
+    <button id="soundPrevious" aria-label="上一首" disabled><svg viewBox="0 0 24 24"><path d="M5 5v14m14-13L8 12l11 6z"/></svg></button>
+    <button id="soundPlay" aria-label="播放" disabled><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></svg></button>
+    <button id="soundPause" aria-label="暂停播放" disabled><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="soundNext" aria-label="下一首" disabled><svg viewBox="0 0 24 24"><path d="M19 5v14M5 6l11 6-11 6z"/></svg></button>
+   </div>
+   <div class="volumeHead"><label for="speakerGain">播放音量</label><b id="gainValue">—</b></div>
+   <div class="gainLine"><button id="soundMute" aria-label="播放静音" disabled></button><input id="speakerGain" type="range" min="0" max="100" value="0" step="1" disabled><button id="soundDown" aria-label="调低音量" disabled>−</button><button id="soundUp" aria-label="调高音量" disabled>＋</button></div>
+  </div>
+  <small id="soundNote" role="status"></small>
+   <details id="pcSound" class="webOnly"><summary><svg viewBox="0 0 24 24"><path d="m6 6 12 12-6 4V2l6 4L6 18"/></svg>电脑音源<span>蓝牙</span></summary>
+    <p>让对应的小爱音箱进入蓝牙配对，首次从 Windows「设置 → 蓝牙和设备 → 添加设备」配对。</p>
+    <p>已配对后按 <kbd>Win + Ctrl + V</kbd>，在输出设备中选这台音箱。此处的房间切换只切换遥控对象。</p>
+   </details>
+ </aside>
+ <aside id="choresUI" hidden>
+  <div><b>家务与打印</b><button id="closeChores" aria-label="关闭家务面板">×</button></div>
+  <div class="lifeTabs" id="workTabs" role="tablist" aria-label="家务分类"></div>
+  <div id="workBody" role="tabpanel">
+   <div id="workPrint">
+    <div class="powerHero"><div><small>打印机供电插座</small><strong id="socketWatts">—</strong><small id="socketInfo"></small></div><div class="printArt" aria-hidden="true"><i></i></div></div>
+    <div id="boxMetrics"></div>
+    <div class="workList" id="jobReport"></div>
+    <button id="powerChart" disabled>查看用电功率历史　›</button>
+   </div>
+   <div id="workClean" hidden>
+    <div id="laundryGroup" class="homeLine" hidden>
+     <button id="laundryFold" class="fold" aria-expanded="false" aria-controls="laundryBody">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M4 7h16M7 4.5h2M9 14c2-2 4 2 6 0"/><circle cx="12" cy="14" r="4.5"/></svg>
+      <span>洗烘</span><b id="laundryBrief"></b>
+     </button>
+     <div id="laundryBody" hidden>
+      <div id="bellSummary">
+       <button id="bellOpen" aria-controls="bellEdit" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7ZM10 20q2 2 4 0M12 2v1"/></svg>
+        完成播报 <b id="bellBrief"></b><span aria-hidden="true">›</span>
+       </button>
+       <div id="washRead" class="applianceRead"></div>
+       <div id="dryRead" class="applianceRead"></div>
+      </div>
+      <div id="bellEdit" hidden>
+       <button id="bellBack" aria-label="返回洗烘读数">‹　完成播报</button>
+       <div class="bellPick" role="group" aria-label="分别开启完成提醒">
+        <button id="bellWash" aria-pressed="false">洗完去烘</button>
+        <button id="bellDry" aria-pressed="false">烘完收衣</button>
+       </div>
+       <div class="bellPick" role="group" aria-label="播报音箱">
+        <button id="bellRoom0" aria-pressed="false">客厅</button>
+        <button id="bellRoom1" aria-pressed="false">书房</button>
+        <button id="bellRoom2" aria-pressed="false">主卧</button>
+       </div>
+       <div class="bellPlan">
+        <div>时段</div><div>开始时间</div><div>音量上限</div>
+        <strong>日间</strong><input type="time" id="bellDay" aria-label="日间开始"><label><input id="bellDayVol" type="number" min="1" max="60" aria-label="日间音量上限" inputmode="numeric">%</label>
+        <strong>轻声</strong><input type="time" id="bellLow" aria-label="轻声开始"><label><input id="bellLowVol" type="number" min="1" max="30" aria-label="轻声音量上限" inputmode="numeric">%</label>
+        <strong>静默</strong><input type="time" id="bellMute" aria-label="静默开始"><span>不播报</span>
+       </div>
+       <div class="bellOptions">
+        <label><input id="bellSkip" type="checkbox">音乐播放时跳过</label>
+        <label><input id="bellWake" type="checkbox">播报时临时解除静音</label>
+       </div>
+       <small id="bellInfo" role="status"></small>
+       <button id="bellSave" disabled>保存设置</button>
+      </div>
+     </div>
+    </div>
+    <div id="coldGroup" class="homeLine" hidden>
+     <button id="coldFold" class="fold" aria-expanded="false" aria-controls="coldBody">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="19" rx="2.5"/><path d="M5 10h14M8 5v2M8 13v3M8 21v1M16 21v1"/></svg>
+      <span>冰箱</span><b id="coldBrief"></b>
+     </button>
+     <div id="coldBody" class="applianceRead" hidden></div>
+    </div>
+    <div id="warmGroup" class="homeLine" hidden>
+     <button id="warmFold" class="fold" aria-expanded="false" aria-controls="warmBody">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20v-7q0-2 2-2h14q2 0 2 2v7M3 17h18M7 8c-2-2 2-3 0-5M12 8c-2-2 2-3 0-5M17 8c-2-2 2-3 0-5"/></svg>
+      <span>主卧水暖毯</span><b id="warmBrief"></b>
+     </button>
+     <div id="warmBody" hidden>
+     <div class="workList" id="dailyReport"></div>
+    <div id="heatPanel" class="carePanel">
+      <div class="careLine"><span>加热</span><button id="heatPower" disabled>未接入</button></div>
+      <div class="careLine"><span>双区设定</span><div class="careStepper"><button id="heatLess" aria-label="降低水暖毯目标温度" disabled>−</button><b id="heatValue">—</b><button id="heatMore" aria-label="提高水暖毯目标温度" disabled>＋</button></div></div>
+      <div class="careLine"><span>定时关闭</span><div class="careStepper"><button id="timerLess" aria-label="减少定时小时" disabled>−</button><b id="timerValue">—</b><button id="timerMore" aria-label="增加定时小时" disabled>＋</button></div></div>
+      <button id="heatApply" class="carePrimary" hidden>应用设定</button>
+      <button id="heatProtect" class="carePrimary" hidden>开启防烫伤保护</button>
+      <small id="heatNote" role="status"></small>
+     </div>
+     </div>
+    </div>
+    <div class="workList" id="houseOther"></div>
+    <small id="noHome" hidden>暂无可用的家电读数</small>
+   </div>
+   <div id="workCare" hidden>
+    <div class="workList" id="petReport"></div>
+    <div id="feedPanel" class="carePanel">
+     <div class="careLine"><span>单次出粮</span><div class="careStepper"><button id="foodLess" aria-label="减少十克" disabled>−</button><b id="grams">10 克</b><button id="foodMore" aria-label="增加十克" disabled>＋</button></div></div>
+     <button class="carePrimary" id="feedNow" disabled>加餐</button>
+     <small id="foodNote" role="status"></small>
+    </div>
+    <h4 id="batteryHead"></h4><div id="batteryList"></div>
+   </div>
+  </div>
+  <small id="workNote"></small>
+ </aside>
+ <aside id="machineUI" hidden>
+  <div><b id="machineTitle"></b><button id="closeMachine" aria-label="关闭硬件信息">×</button></div>
+  <div id="usage"></div><div id="facts"></div><small id="machineNote"></small>
+ </aside>
+ <aside id="blindUI" hidden>
+  <div><b>客厅梦幻帘</b><button id="closeBlind" aria-label="关闭梦幻帘面板">×</button></div>
+  <div id="curtainArt" aria-hidden="true"><i></i><i></i></div>
+  <div id="motor">
+   <button id="pullOpen" disabled><svg viewBox="0 0 24 24"><path d="M2 3h20M4 4v17l4-1-2-8q4-3 4-8M20 4v17l-4-1 2-8q-4-3-4-8M4 13h3m10 0h3"/></svg>打开</button>
+   <button id="pullStop" disabled><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>暂停</button>
+   <button id="pullClose" disabled><svg viewBox="0 0 24 24"><path d="M2 3h20M4 4v16l4-1 4 1 4-1 4 1V4M9 4v15M15 4v15"/></svg>关闭</button>
+  </div>
+  <label for="tilt">叶片旋转<span id="tiltValue"></span></label>
+  <input id="tilt" type="range" aria-label="梦幻帘叶片旋转位置" min="0" max="100" value="0" disabled>
+  <div class="endpoints"><button id="lightThrough" disabled>0% 透光透影</button><button id="privacy" disabled>100% 不透影</button></div>
+  <small id="blindStatus" role="status"></small>
+  <small>上方三键管帘布。滑动米家「位置」调叶片，松手发送。模型只显示叶片角度，暂无独立开合行程。</small>
+ </aside>
+ <aside id="drawer" hidden>
+  <div><b id="lightTitle">房间灯光</b><span id="roomHint">上下滑动选房间</span><button id="close" aria-label="关闭灯控">×</button></div>
+  <div class="lightBody">
+   <div id="tabs" role="tablist" aria-orientation="vertical" aria-label="按房间选灯"></div>
+   <div id="list" role="tabpanel"><div id="lightRows"></div><button id="passage" disabled>消防通道灯 · 详情 ›</button><small id="noLamps"></small></div>
+  </div>
+  <div class="bottomActions"><small id="pickNote"></small><button id="pickAction">管理常用</button></div>
+ </aside>
+ <aside id="airUI" hidden>
+  <div><b>空调</b><button id="closeAir" aria-label="关闭空调面板">×</button></div>
+  <div id="airTabs" role="tablist" aria-label="空调房间"></div>
+  <div id="airBody" role="tabpanel">
+   <div id="acReading"><span id="acRoom"></span><span id="acIndoor"></span></div>
+   <div id="acDial"><button id="cooler" aria-label="调低设定温度" disabled>−</button><div><b id="acTarget"></b><small>设定温度</small></div><button id="warmer" aria-label="调高设定温度" disabled>+</button></div>
+   <h4>模式</h4><div id="acModes"></div>
+   <h4 id="fanHead">风速</h4><div id="acFans"></div>
+  </div>
+  <small id="acNote" role="status"></small>
+ </aside>
+  <nav id="floorDock" aria-label="楼层切换">
+   <button id="here" aria-pressed="true" aria-label="一楼" title="客餐厅、书房与一楼卫浴">一楼</button>
+   <button id="upstairs" aria-pressed="false" aria-label="二楼" title="主卧、次卧、浴室与楼梯厅">二楼</button>
+   <button disabled title="阁楼待建模，灯具可在全屋灯光控制" aria-label="阁楼，待建模">阁楼</button>
+  </nav>
+  <div id="moveLabel" hidden></div>
+  <aside id="layoutUI" hidden>
+   <div><b>编辑小组件</b><button id="discard" aria-label="取消布局编辑">×</button></div>
+   <small class="webOnly">拖动两侧的小组件排序或换边。点选后可设置在哪些楼层显示。</small>
+   <small class="narrowOnly">拖动组件可换边、排序。也可以点选后用下方按钮调整。</small>
+   <strong id="widgetName"></strong>
+   <div id="scopeBar" role="group" aria-label="显示范围"><button id="scope0">常驻</button><button id="scope1">仅一楼</button><button id="scope2">仅二楼</button></div>
+  <div class="columns"><div><h4>左侧栏</h4><div id="leftStack"></div></div><div><h4>右侧栏</h4><div id="rightStack"></div></div></div>
+  <div class="layoutKeys"><button id="up">上移</button><button id="down">下移</button><button id="changeSide">换边</button><button id="hideWidget">移除</button></div>
+  <div id="library"><h4>添加组件</h4><div id="shelf"></div></div>
+  <div class="bottomActions"><button id="defaults">恢复默认</button><small id="savedHere">仅此浏览器</small><button id="applyLayout">保存布局</button></div>
+ </aside>
+ <footer>
+  <span id="feedback" role="status"></span>
+ </footer>
+</section>
