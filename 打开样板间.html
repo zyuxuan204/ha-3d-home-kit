@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的家 · 离线模拟</title>
+<style>body{margin:0;background:#12243b;color:white;font:15px system-ui}openhome-scene{display:block;width:100vw;height:100dvh}</style>
+<openhome-scene></openhome-scene>
+<script src="./dist/ha-3d-home-kit.js"></script>
+<script type="module">
+function demoLife(h){
+ h.entities={};h.devices={}
+ function add(id,device,title,sub,state,extra){
+  h.devices[device]={name_by_user:title}
+  h.entities[id]={device_id:device,entity_id:id,platform:'xiaomi_home'}
+  h.states[id]={state,attributes:{friendly_name:title+' '+sub,...extra}}
+ }
+ ;['客厅','书房','主卧'].forEach((room,k)=>add('media_player.zone'+k,'speaker'+k,room+'音响','播放控制',['playing','idle','paused'][k],{supported_features:16384+1+4+8+16+32,volume_level:[.22,.15,.12][k],is_volume_muted:false}))
+ add('sensor.power','socket','3D打印机','功耗参数 电功率','72.3',{device_class:'power',unit_of_measurement:'W'})
+ add('switch.outlet','socket','3D打印机','插座开关','on',{})
+ add('sensor.energy','socket','3D打印机','耗电量','5.1',{unit_of_measurement:'kWh'})
+ ;['耗材箱','机箱'].forEach((n,k)=>{
+  add('sensor.t'+k,'box'+k,n,'温湿度传感器 温度',k?'21.2':'68',{unit_of_measurement:k?'°C':'°F'})
+  add('sensor.h'+k,'box'+k,n,'温湿度传感器 相对湿度',k?'45':'13',{unit_of_measurement:'%'})
+  add('sensor.b'+k,'box'+k,n,'电池 电池电量',k?'78':'100',{device_class:'battery',unit_of_measurement:'%'})
+ })
+ add('sensor.remote','key','小米无线开关（蓝牙版）','电池 电池电量','18',{unit_of_measurement:'%'})
+ add('sensor.blanket_a','blanket','米家智能温控水暖毯','* 自定义 A区当前温度','22',{unit_of_measurement:'°C'})
+ add('sensor.blanket_b','blanket','米家智能温控水暖毯','* 自定义 B区当前温度','21',{unit_of_measurement:'°C'})
+ add('sensor.blanket_set','blanket','米家智能温控水暖毯','* 自定义 A/B区目标温度','48',{unit_of_measurement:'°C'})
+ add('sensor.water','blanket','米家智能温控水暖毯','电热毯 水量档位','高',{})
+ add('sensor.rice','cooker','米家智能微压IH电饭煲3L','电饭煲 工作状态','unavailable',{})
+ add('sensor.pet','pet','智能喂食器SOLO','宠物喂食机 余粮状态','余粮充足',{})
+ add('sensor.feeder','pet','智能喂食器SOLO','宠物喂食机 设备状态','在线',{})
+ add('sensor.pet_fault','pet','智能喂食器SOLO','宠物喂食机 故障','null',{})
+ add('notify.feed','pet','智能喂食器SOLO','宠物喂食机 喂食机出粮','unknown',{'action params':'[出粮量(int)]'})
+ h.devices.pet.model='petkit.feeder.p570'
+ const title='米家智能温控水暖毯'
+ add('sensor.heat_fault','blanket',title,'电热毯 故障','OK/Ok',{})
+ add('switch.guard','blanket',title,'* 更新 防烫伤保护','on',{})
+ add('number.timer','blanket',title,'* 自定义 定时关机','2',{min:0,max:12,step:1,unit_of_measurement:'h'})
+ add('climate.heat','blanket',title,'电热毯','off',{hvac_modes:['heat','off'],min_temp:25,max_temp:55,target_temp_step:1,preset_mode:'普通',temperature:32,supported_features:401})
+ h.devices.blanket.model='qushui.blanket.mj1'
+}
+
+const card=document.querySelector('openhome-scene')
+const bindings={},states={'sun.sun':{state:'below_horizon',attributes:{}},'weather.demo':{state:'partlycloudy',attributes:{temperature:22,humidity:57}}}
+for(let i=0;i<45;i++){
+ if([10,20].includes(i))continue
+ const domain=i>=40?'climate':i===18||i===19?'cover':i%2?'light':'switch'
+ const id=bindings[i]=domain+'.sample_'+i
+ const attrs=domain==='cover'?{current_position:50,supported_features:15}:domain==='climate'?{temperature:24,current_temperature:23,hvac_modes:['off','cool','heat'],supported_features:1,min_temp:16,max_temp:30}:{}
+ states[id]={state:domain==='cover'?'open':[0,1,15,21,37,38].includes(i)?'on':'off',attributes:attrs}
+}
+const h={connected:true,states,async callService(domain,action,args){
+ for(const id of [args.entity_id].flat()){
+  const item=states[id]
+  if(!item)throw Error('未模拟该设备')
+  if(['turn_on','turn_off'].includes(action))item.state=action.slice(5)
+  else if(action==='set_hvac_mode')item.state=args.hvac_mode
+  else if(action==='set_temperature')item.attributes.temperature=args.temperature
+  else if(action==='set_cover_position')item.attributes.current_position=args.position
+  else if(action==='open_cover'||action==='close_cover')item.state=action==='open_cover'?'open':'closed'
+  else throw Error('该操作未模拟')
+ }
+ card.hass=h
+}}
+demoLife(h)
+card.setConfig({demo:true,title:'模拟住宅',bindings,enable_control:true})
+card.hass=h
+</script></html>
