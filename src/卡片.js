@@ -158,7 +158,7 @@ function createView(root,send,detail,sources){
    if(lamps[i]?.mount)py*=lamps[i].mount.scale.y
    const p=vec.set(px,py,pz).project(C)
    let a=(1+p.x)*w*.5,c=(1-p.y)*h*.5
-   if(!pins||p.z< -1||p.z>1||a<0||a>w||c<0||c>h||inside&&((i===6&&C.position.z<4.04)||[11,12,13].includes(i)))continue
+   if(!sources().cfg.bindings?.[i]||!pins||p.z< -1||p.z>1||a<0||a>w||c<0||c>h||inside&&((i===6&&C.position.z<4.04)||[11,12,13].includes(i)))continue
    for(const [u,v] of offsets){
     const left=a+u*spacing,top=c+v*spacing
     const extra=i===0?extraWidth:0
@@ -293,10 +293,11 @@ function createView(root,send,detail,sources){
  function set(state,pending){
   stateNow=state;inFlight=pending
   coverKeys.set(state,pending);catalog.set(state,pending);air.set(state,pending);dream.set(state[18],pending.get(18))
+  const linked=modeled.filter(l=>sources().cfg.bindings?.[l.i])
   let missing=0,n=0
   for(const l of modeled){
    const v=state[l.i]?.state,ok=validLamp(state[l.i])
-   if(!ok)missing++
+   if(!ok&&linked.includes(l))missing++
    l.on=v==='on';if(l.on)n++
    gauge[l.i].className=!ok?'lost':l.on?'good':''
   }
@@ -309,8 +310,8 @@ function createView(root,send,detail,sources){
    fill[id].style.width=(b.disabled?0:fraction)+'%'
    b.lastElementChild.textContent=b.disabled?'不可用':index===18?(frac(pos)===null?'叶片 —':'叶片 '+Math.round(pos)+'%'):Number.isFinite(pos)?'开 '+Math.round(pos)+'%':({open:'已开',closed:'已关',opening:'正打开',closing:'正关闭'})[s.state]
   }
-  by('lampInfo').lastElementChild.textContent=missing===modeled.length?'未知':n+' 路亮'
-  by('issues').textContent=missing===1?modeled.find(l=>!['on','off'].includes(state[l.i]?.state)).name.replace('*','')+'不可用':missing?missing+' 路不可用':''
+  by('lampInfo').lastElementChild.textContent=missing===linked.length?'未知':n+' 路亮'
+  by('issues').textContent=missing===1?linked.find(l=>!['on','off'].includes(state[l.i]?.state)).name.replace('*','')+'不可用':missing?missing+' 路不可用':''
   const sc=state[19],p=sc?.attributes?.current_position
   study.disabled=!['opening','closing','open','closed'].includes(sc?.state)
   if(!study.disabled){
@@ -318,8 +319,8 @@ function createView(root,send,detail,sources){
    studyFolds.forEach(([o,x,end])=>o.position.x=x+(end-x)*open*.88)
   }
   lights()
-  by('state').textContent=(missing===modeled.length?'状态未知':n+' 路亮起')+' · '+(modeled.length-missing)+'/'+modeled.length+' 可用'
-  notice=pending.size?'等待设备回报':missing===modeled.length?'暂时无法读取灯光状态':''
+  by('state').textContent=!linked.length?'编辑卡片 · 一键匹配设备':(missing===linked.length?'状态未知':n+' 路亮起')+' · '+(linked.length-missing)+'/'+linked.length+' 可用'
+  notice=pending.size?'等待设备回报':linked.length&&missing===linked.length?'暂时无法读取灯光状态':''
   hint()
  }
  function resize(){
@@ -475,5 +476,6 @@ class OpenHomeScene extends HTMLElement {
   }catch{done('操作失败，请检查 HA 权限或连接')}
  }
 }
+/* 配置 */
 customElements.define('openhome-scene',OpenHomeScene)
 })()
