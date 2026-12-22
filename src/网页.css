@@ -1,0 +1,327 @@
+/* 桌面使用固定的左右栏，详情在来源侧展开，切换时画布保持不动。 */
+.scene:not(.web) .webOnly,.web .narrowOnly{display:none!important}
+.scene.web{
+ --rail:clamp(262px,21cqw,350px);--dock:clamp(284px,22.5cqw,372px);
+ --inner:clamp(16px,1.4cqw,26px);--gutter:calc(var(--rail) + var(--pad));--rh:clamp(14px,.96cqw,17px);
+ --edge:max(var(--pad),env(safe-area-inset-bottom));--curve:clamp(22px,1.7cqw,32px);
+ --line:#dbeafa22;--glass:linear-gradient(143deg,#d3edff19,transparent 38%),linear-gradient(154deg,#192e48cb,#0f1b2fd9 80%,#112039d9);
+ --shadow:inset 0 1px 1px #eaf6ff2e,0 12px 35px #03132b2b
+}
+.web main,.web header{right:calc(var(--dock) + var(--pad) + 8px)}
+.web header{right:calc(var(--dock) + var(--pad) * 2)}
+.web .badge{gap:3px}
+.web .badge b{font-weight:560;letter-spacing:.14em}
+.web .badge small{color:#e2edffde;font-size:clamp(11px,.8cqw,13px)}
+.web .tools{padding:4px;gap:2px;box-shadow:inset 0 1px #fff2,0 4px 19px #03193317;border-color:#d6ecff38}
+.web .tools button{width:42px;height:40px}
+.web .tools svg{width:19px;height:19px}
+.web .tools [aria-pressed=true],.web:has(#displayUI:not([hidden])) #viewOptions{color:#f5fbff;background:#fff2;box-shadow:inset 0 0 0 1px #c4e1ff2b}
+.web:not(.noQuickLights) .tools #panel,.web:not(.noQuickAir) .tools #air{display:none}
+.web .rail,.web>aside{border:1px solid #c7dbf53b;border-radius:var(--curve);box-shadow:var(--shadow);padding:var(--inner);background:var(--glass);scrollbar-color:#b0c7e230 transparent;scrollbar-width:thin}
+.web .rail h3,.web .rail .appliance h3,.web .rail #overviewBox h3{font-weight:520;color:#c4d6eb;font-size:var(--rh);letter-spacing:.05em;margin:0 0 clamp(9px,1.35cqh,16px)}
+.web .rail #clock{font-size:clamp(42px,3.6cqw,70px);font-weight:450;line-height:1.08;letter-spacing:-.04em}
+.web .timebar>div{gap:1px;color:var(--sub)}
+.web .timebar b{font-size:var(--rh);color:#e7f3ff}
+.web #weatherBox #forecast{margin:clamp(15px,2.7cqh,32px) 0 0;gap:6%;padding:0}
+.web #meteoIcon{width:30%;max-width:85px}
+.web .weatherline strong{font-size:clamp(30px,2.45cqw,47px)}
+.web .weatherline small{font-size:clamp(12px,.84cqw,14px);margin-top:1px}
+.web #frequent{gap:clamp(7px,4cqw,12px)}
+.web .rail #frequent button{height:clamp(64px,10.5cqh,112px);border-radius:clamp(14px,7cqw,21px)}
+.web #frequent button:not([aria-pressed=true]):enabled{background:linear-gradient(145deg,#e3f3ff17,#d8ecff09);box-shadow:inset 0 .7px 0 #e4f3ff26;border-color:#dfefff21}
+.web .rail #frequent svg{width:clamp(22px,13cqw,32px)}
+.web #frequent button:enabled:not([aria-busy=true]) small{font-size:0;width:6px;height:6px;border-radius:50%;background:#d6e9ff48}
+.web #frequent button[aria-pressed=true]:enabled small{background:#965506;box-shadow:0 0 0 3px #94551018}
+.web #favoriteBox #allLights,.web .rail #acBox #acSummary{display:flex;align-items:center;justify-content:start;width:100%;min-height:46px;padding:0 3px;gap:9px;color:#eef6ff;font-size:clamp(13px,6.45cqw,17px)}
+.web #favoriteBox #allLights{margin-top:clamp(14px,2.7cqh,32px)}
+.web #allLights svg,.web #acSummary svg{color:#a8d3fa;width:20px}
+.web #allLights b,.web #acSummary b{font-weight:520}
+.web #allLights small,.web #acSummary small{margin-left:auto;font-size:clamp(11px,5.4cqw,14px);color:var(--sub)}
+.web #allLights>span{color:#b2c9df;font-size:20px}
+.web:has(#drawer:not([hidden])) #allLights,.web:has(#airUI:not([hidden])) #acSummary{background:#b1dbff14}
+.web #acStrip:not(:has(.running)){display:none}
+.web #acStrip:has(.running){display:flex;flex-wrap:wrap;margin-top:8px;gap:6px}
+.web #acStrip button:not(.running){display:none}
+.web #acStrip button.running{display:flex;justify-content:center;gap:5px;min-height:36px;padding:6px 12px;font-size:13px}
+.web #acStrip button.running small{color:var(--aqua);font-size:inherit}
+.web #devices,#homeShell.web>aside{inset:var(--pad) var(--pad) var(--edge) auto;width:var(--dock);height:auto;max-height:none;justify-content:flex-start}
+.web:not(.editingWidgets):not(.fromLeft):has(>aside:not([hidden])) #devices,.web.fromLeft:not(.editingWidgets):has(>aside:not([hidden])) #quick{display:none}
+#homeShell.web.fromLeft>aside{left:var(--pad);right:auto;width:var(--rail)}
+#homeShell.web.fromLeft .lightBody{grid-template-columns:clamp(55px,4.35cqw,78px) minmax(0,1fr);gap:5px}
+.web.fromLeft #drawer #list .lightKey{font-size:clamp(12px,.8cqw,15px);gap:4px;padding:9px 5px}
+.web.fromLeft #drawer #list .favorite{width:26px}
+.web.fromLeft #drawer .bottomActions{flex-wrap:wrap;gap:5px}
+#homeShell.web.fromLeft #acDial{padding-inline:5px}
+.web #overviewBox #lampInfo,.web #overviewBox .gauge,.web #zoneKeys{display:none}
+.web #overviewBox>button{height:clamp(36px,5cqh,49px);gap:8px;padding:0;font-weight:500;font-size:var(--rh)}
+.web #overviewBox>button:after{content:"";width:6px;height:6px;border:solid #cce0f99e;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:4px}
+.web #overviewBox>button b{font-size:clamp(12px,.83cqw,15px);color:var(--sub)}
+.web #overviewBox>button em{font-style:normal}
+.web #overviewBox>button svg{box-shadow:none;background:none;color:#b6cde9;padding:0;width:21px;height:21px}
+.web .coverRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.web #overviewBox .coverRow{margin-top:5px;gap:0;background:#cfebff0c;box-shadow:inset 0 0 0 1px #c5deff1c;border-radius:13px}
+.web .rail #overviewBox .coverRow button{background:none;border:none;box-shadow:none;position:relative}
+.web .rail #overviewBox .coverRow button+button:before{content:"";position:absolute;left:0;top:30%;height:40%;width:1px;background:#dceaff2b}
+.web #officeMotor button,.web .rail #overviewBox .coverRow button{display:flex;align-items:center;justify-content:center;padding:0;height:clamp(37px,5.15cqh,48px);gap:5px;font-size:clamp(13px,.88cqw,16px);font-weight:450;border-radius:12px;color:#f1f7ff}
+.web .rail #overviewBox .coverRow button:enabled:hover,.web .coverRow button:enabled:hover{background:#cee7ff24}
+.web .rail #overviewBox .coverRow button:disabled{opacity:.42}
+.web .rail #overviewBox .coverRow button[aria-busy=true]{color:var(--aqua);background:#80e1d92e;opacity:1}
+.web #officeUI label{display:flex;justify-content:space-between}
+.web #officeUI label b{color:#addaff}
+.web #opening{margin:0;width:100%;height:38px;accent-color:var(--aqua)}
+.web #officeArt{height:145px;border-radius:17px;overflow:hidden;display:flex;justify-content:space-between;background:radial-gradient(ellipse at 60% 110%,#f5debf,#8bbade 70%,#5380a6)}
+.web #officeArt i{display:block;width:calc(50% - var(--gapSize));background:repeating-linear-gradient(90deg,#7d9ebd,#d9eefe 10px,#8daac5 18px);box-shadow:0 0 10px #1d3e6577}
+
+/* 状态和细节在原位切换，不遮住模型。 */
+.web.scene>aside{gap:clamp(13px,1.85cqh,22px);font-size:clamp(13px,.88cqw,16px)}
+.web>aside>div:first-child{padding-bottom:clamp(12px,2cqh,24px);border-bottom:1px solid var(--line);justify-content:start;gap:12px}
+.web>aside>div:first-child>b{font-size:clamp(16px,1.05cqw,20px)}
+.web>aside>div:first-child button{order:-1;width:38px;min-height:38px;padding:0;font-size:0;gap:0;background-color:#d4efff0e}
+.web>aside>div:first-child button:before{content:"";display:block;width:9px;height:9px;margin-left:4px;border:solid #d7ecff;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.web>aside>div:first-child button:hover{background-color:#c8e6ff28}
+.web #displayUI h4{margin:8px 0 0}
+.web :is(#displaySettings,#customSettings){display:grid;gap:9px}
+.web :is(#displaySettings,#customSettings) button{font-size:14px;justify-content:start;gap:10px;width:100%;background:#d6e9ff0b;color:#e2effd;border:1px solid #d1eaff1a;padding:0 14px;min-height:54px;height:auto}
+.web #displaySettings button[aria-pressed=true]{background:#77e8d812;border-color:#87ede432}
+.web #displaySettings button[aria-pressed=true]:after{content:'已开';color:var(--aqua)}
+.web #displaySettings #weatherFx i,.web #roomHint{display:none}
+.web #displaySettings #tone:before{content:"模型夜景";order:1}
+.web #displaySettings #tone:after{order:2}
+.web .lightBody{grid-template-columns:clamp(69px,5cqw,86px) minmax(0,1fr);gap:8px}
+.web #tabs{padding:4px;scrollbar-width:none}
+.web #tabs button{min-height:clamp(52px,7.2cqh,69px);font-size:13px}
+.web #list{padding-right:0}
+.web #lightRows>div{gap:2px}
+.web #lightRows .lightKey{min-height:clamp(59px,7.6cqh,74px);gap:7px 8px;padding:12px 9px;display:grid;grid-template-columns:20px 1fr;grid-template-rows:auto auto;text-align:left;font-size:clamp(13px,.85cqw,15px);line-height:1.35;align-items:center}
+.web #lightRows .lightKey svg{width:19px;grid-row:span 2}
+.web #lightRows .lightKey span{line-height:1.4;overflow-wrap:anywhere}
+.web #lightRows .lightKey i{margin:0;font-size:11px}
+.web #lightRows .favorite{padding:0;width:33px}
+.web #lightRows .favorite svg{width:17px}
+.web .bottomActions button,.web #pickAction,.web #applyLayout{font-size:13px;padding-inline:10px}
+.web #passage{width:100%;white-space:normal;font-size:13px}
+.web .columns{gap:7px}
+.web .columns>div>div{padding:4px}
+.web .columns button{min-height:41px;padding:0 5px;font-size:clamp(12px,.8cqw,14px);gap:3px}
+.web .columns svg{width:15px}
+.web .layoutKeys button{padding:0 5px;font-size:13px}
+.web #airTabs{gap:4px}
+.web #acModes,.web #acFans{grid-template-columns:repeat(auto-fit,minmax(47px,1fr));gap:5px}
+.web #acReading{font-size:13px}
+.web #acDial{padding:24px 15px}
+.web #acDial button{padding:0}
+.web #airUI h4,.web #workClean h4{margin:24px 0 12px}
+.web #acNote,.web #machineNote,.web #workNote,.web #blindUI>small:last-child{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.web #airUI:has(#acNote) #acNote{font-size:13px}
+.web #motor button{font-size:13px}
+.web .endpoints button{padding:0 7px;font-size:13px}
+.web #blindUI label{font-size:14px}
+.web #facts>div{gap:10px}
+.web #facts b{text-align:right}
+.web #workTabs button{font-size:13px}
+.web .pin:not([aria-pressed=true]):enabled{background:linear-gradient(150deg,#354b64c7,#172638db);border-color:#ffffff54;box-shadow:0 2px 6px #111d2b3b;backdrop-filter:blur(5px)}
+.web .pin:enabled:hover,.web #shade:enabled:hover,.web #study:enabled:hover{border-color:#fff;box-shadow:0 0 0 3px #fff3,0 4px 10px #08142644}
+.web.hideRooms .room{display:none}
+.web .room{padding:3px 9px;background:#1127448f;border:none;box-shadow:none;letter-spacing:.04em;font-size:12px}
+.web #feedback{font-size:13px}
+@container dashboard (max-width:1300px) or (max-height:800px){
+ .web .rail h3,.web .rail .appliance h3,.web .rail #overviewBox h3{margin-bottom:7px}
+ .web #displaySettings button{padding-inline:10px}
+ .web #savedHere{display:none}
+ .web #drawer #lightRows .lightKey{grid-template-columns:19px minmax(0,1fr);padding-inline:6px;column-gap:5px;font-size:12px}
+ .web #drawer #lightRows .favorite{width:28px}
+ .web #workTabs button,.web #acModes button,.web #acFans button{font-size:12px}
+ .web .powerHero{padding-inline:15px}
+ .web #boxMetrics>div{padding:10px;font-size:12px}
+}
+@container dashboard (max-height:745px){
+ .web #weatherBox #forecast{margin:6px 0 0}
+ .web #favoriteBox #allLights{margin-top:10px}
+ .web .rail #frequent button{height:62px}
+ .web>aside>div:first-child{padding-bottom:8px}
+ .web #layoutUI{gap:9px}
+ .web .columns button{min-height:37px}
+ .web #weatherBox #meteoIcon{max-width:55px}
+}
+
+#reportTop{display:grid;gap:6px;padding:20px 18px;border-radius:20px;background:radial-gradient(ellipse at 88% 34%,#a8dfeb24,transparent 70%),#dceeff0b;box-shadow:inset 0 0 0 1px #dbeafe17}
+#reportTop strong{font-size:38px;font-weight:500;line-height:1.15}
+#reportMeta{font-size:13px;color:var(--sub)}
+#reportChoices{display:flex;gap:5px}
+#reportChoices button{min-width:0;flex:1;padding:0;font-size:14px}
+#reportChoices button[aria-pressed=true]{color:#a2f1e6;background:#78ead41a;border-color:#9df4e42d}
+#reportBody{display:grid;gap:1px}
+#reportBody>div{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;border-bottom:1px solid var(--line);min-height:44px}
+#reportBody b{font-weight:540;text-align:right}
+#reportBody canvas{width:100%;height:auto;margin-top:10px}
+#reportBody canvas+div{font-size:12px;color:var(--sub);border:0}
+#reportNote{min-height:18px}
+#nativeReport{margin-top:auto;font-size:13px;color:#c7ddfa}
+
+/* 同一组卡片随左右栏移动。常驻设备共用一套插图比例、读数和提示样式。 */
+#floorDock{
+ position:absolute;z-index:4;bottom:max(var(--pad),env(safe-area-inset-bottom));margin:auto;
+ left:var(--gutter);right:calc(var(--dock,var(--rail)) + var(--pad));width:max-content;
+ display:flex;gap:3px;padding:5px;border-radius:99px;isolation:isolate;
+ border:1px solid #e6f3ff4a;background:linear-gradient(170deg,#385371dc,#14253ce8 65%);
+ box-shadow:inset 0 1px #ffffff24,0 5px 20px #020d2250;backdrop-filter:blur(19px) saturate(130%)
+}
+#floorDock button{border-radius:99px;min-width:clamp(80px,7.6cqw,128px);height:clamp(38px,4.65cqh,46px);font-size:clamp(14px,1.2cqw,18px);font-weight:550;letter-spacing:.07em;color:#eff6ff}
+#floorDock [aria-pressed=true]{color:#102c48;background:linear-gradient(#fbfeff,#c1d9f0);box-shadow:inset 0 1px 1px #fff,0 3px 12px #0003}
+#floorDock [aria-pressed=false]:hover{background-color:#fff2}
+#floorDock button:disabled{opacity:.45}
+.scene main{bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + clamp(56px,6.4cqh,70px))}
+.scene footer{bottom:calc(var(--pad) + 69px)}
+.scene.emptyLeft #floorDock{left:var(--pad)}
+.scene.emptyRight #floorDock{right:var(--pad)}
+@container dashboard (min-width:560px) and (max-aspect-ratio:1/1) and (min-height:780px){
+ .scene main{bottom:calc(var(--tray) + 80px)}
+ #floorDock{bottom:calc(var(--tray) + 21px)}
+ .scene footer{bottom:calc(var(--tray) + 81px)}
+}
+@container dashboard (max-width:759px) and (max-height:779px),dashboard (max-width:559px),dashboard (max-height:535px){
+ #floorDock{bottom:max(6px,env(safe-area-inset-bottom));left:0;right:0;padding:4px}
+ #floorDock button{height:35px;min-width:clamp(66px,22cqw,89px);font-size:13px}
+ .scene main{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 47px)}
+ .scene footer{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 52px)}
+}
+.tile{position:relative}
+.tile .specs{min-width:0;flex:1}
+.tile .specs span,.tile .specs small{white-space:normal;line-height:1.4}
+.tile .specs :empty{display:none}
+.tile .specs strong{letter-spacing:.02em;font-weight:550}
+#printerBox .host{background:radial-gradient(ellipse at 21% 65%,#3c9dba44,transparent 64%),linear-gradient(155deg,#b2ecff18,#27587112)}
+#laundryBox .host{background:radial-gradient(ellipse at 20% 60%,#9385cc3b,transparent 64%),linear-gradient(155deg,#ebddff15,#37467012)}
+.tile .washRow{display:flex;gap:5px;align-items:baseline;justify-content:space-between}
+.washRow b{font-weight:500;white-space:nowrap}
+.tile .activeJob,.activeJob #printerJob,#laundryEnd,.briefKey.playing b{color:var(--aqua)}
+.tile .alarm,.tile .alarm b{color:var(--amber)}
+.tile .briefKey{
+ width:100%;padding:0 6%;gap:11px;text-align:left;justify-content:flex-start;min-height:clamp(50px,6.6cqh,78px);
+ border-radius:17px;font-size:var(--rh,14px);background:linear-gradient(135deg,#deedff14,#d8ebff07);box-shadow:inset 0 1px #edfbff14,inset 0 0 0 1px #dbedff13
+}
+.briefKey strong{font-weight:550}
+.briefKey small{display:block;font-size:12px;margin-top:2px;white-space:normal}
+.briefKey svg{color:#b4deff;width:22px}
+.briefKey b{margin-left:auto;font-size:clamp(11px,5cqw,14px);color:var(--sub);text-overflow:ellipsis;overflow:hidden;font-weight:500}
+.briefKey:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid #d9edff88;border-width:1px 1px 0 0;flex:none}
+#soundQuick .speakerArt{flex:none;transform:scale(.48);margin:-18px -15px -18px -21px}
+#dailyQuick{min-height:clamp(42px,5.8cqh,66px)}
+#warmQuick svg{color:#f7ca98}
+#dailyQuick svg{color:#a3e5d8}
+#soundQuick,#warmQuick{min-height:clamp(60px,8.3cqh,98px)}
+#soundQuick b{font-variant-numeric:tabular-nums}
+.web .rail{--spacing:clamp(8px,1.22cqh,18px);padding:clamp(10px,1.38cqh,22px)}
+#homeShell.web .rail{gap:var(--spacing)}
+#homeShell.web .rail>.tile{padding:0;border:0}
+#homeShell.web .rail>.tile:is(#overviewBox,#acBox,#roomBox,#nowBox){
+ background:linear-gradient(140deg,#e5f2ff12,#c9e7ff06);border-radius:18px;box-shadow:inset 0 1px #edfbff12,inset 0 0 0 1px #dbedff13;
+ padding:clamp(9px,1.45cqh,18px) clamp(9px,1cqw,18px)
+}
+#homeShell.web .rail>#overviewBox h3{display:none}
+.web #overviewBox #livingActions{margin-bottom:clamp(6px,1.24cqh,17px)}
+.web #overviewBox>button:not(.widgetGrip){height:clamp(32px,4.1cqh,46px);font-size:clamp(13px,1.13cqw,16px)}
+.web .rail #overviewBox .coverRow button{height:clamp(31px,4cqh,43px)}
+.web #acStrip:not(:has(.running:not([hidden]))){display:none}
+#homeShell.web .rail>#weatherBox{padding:clamp(6px,1.2cqh,18px) 7px}
+#homeShell.web .rail>#favoriteBox{padding:clamp(9px,1.65cqh,23px) 3px 0;border-top:1px solid var(--line)}
+#homeShell.web .rail>#linkState{padding:clamp(6px,1.2cqh,14px) 4px 3px;margin:0;border-top:1px solid var(--line);font-size:clamp(11px,.9cqw,13px)}
+#homeShell.web .deviceTile .host{height:clamp(90px,14.55cqh,183px);gap:4.5%}
+#homeShell.web #laundryBox .host{height:clamp(96px,15.65cqh,194px)}
+.web .tile .specs{gap:clamp(3px,.44cqh,6px);font-size:clamp(12px,1.02cqw,15px)}
+.web .tile .specs strong{margin-bottom:clamp(1px,.45cqh,6px);font-size:clamp(14px,1.15cqw,18px)}
+.web .tile .render{width:36%;height:82%}
+.web #devices{justify-content:space-between}
+/* 默认布局下，把常驻的四张卡固定在相同高度，切层不需要重新找位置。 */
+.web #devices.anchored{justify-content:flex-start}
+.web #devices.anchored>:is(#musicBox,#choresBox,#hostBox){margin-top:auto}
+.web #devices.anchored #warmQuick{min-height:clamp(68px,11.5cqh,132px)}
+.web #devices.anchored #warmBox:not([hidden])~#musicBox #soundQuick{min-height:clamp(59px,10.3cqh,122px)}
+.web .rail .deviceTile .specs small{font-size:inherit}
+.web .rail .deviceTile .specs .washRow{white-space:nowrap}
+.web .rail .deviceTile .specs{min-width:0;grid-template-columns:minmax(0,1fr)}
+.web .rail .deviceTile .specs :is(span,small){font-variant-numeric:tabular-nums}
+.web .rail #laundryBox .specs .washRow b{font-size:.96em}
+.web #overviewBox #issues{font-size:11px;line-height:13px}
+.web .tile .host:enabled:hover,.web .tile .briefKey:enabled:hover{border-color:#d7ebff54;filter:brightness(1.11)}
+.web .tile .host:active,.web .tile .briefKey:active{scale:.985}
+#editFromMenu span{margin-left:auto;font-size:20px}
+@container dashboard (max-height:800px){
+ #homeShell.web .rail{gap:8px}
+ #homeShell.web .rail>#overviewBox{padding:8px 12px}
+ .web #overviewBox #livingActions{margin-bottom:5px}
+ .web #overviewBox .coverRow{margin-top:2px}
+ .web #soundQuick{min-height:55px}
+ #homeShell.web .deviceTile .host{height:14cqh}
+ #homeShell.web #laundryBox .host{height:15cqh}
+ .web #dailyQuick{min-height:40px}
+ .web .tile .specs{font-size:12px;gap:2px}
+ .web .tile .specs strong{margin-bottom:2px;font-size:14px}
+ .web .tile .render{width:34%}
+}
+@container dashboard (max-height:690px){
+ #homeShell.web .rail{gap:6px}
+ #homeShell.web .rail>#overviewBox{padding:5px 10px}
+ .web #overviewBox>button:not(.widgetGrip){height:29px}
+ .web .rail #overviewBox .coverRow button{height:28px}
+ .web #soundQuick{min-height:48px}
+ .web #dailyQuick{min-height:36px}
+ #homeShell.web .deviceTile .host{height:83px}
+ #homeShell.web #laundryBox .host{height:87px}
+ .web #quick #forecast{margin-top:5px}
+ .web #quick #frequent button{height:clamp(50px,8.6cqh,58px)}
+ .web #quick #clock{font-size:34px}
+}
+@container dashboard (max-height:600px){
+ .web #overviewBox .coverRow{display:none}
+ #homeShell.web #overviewBox>button:not(.widgetGrip){height:33px}
+ #homeShell.web .rail>#linkState{padding-top:3px}
+ .web #overviewBox>button>svg{width:22px;height:22px;padding:3px}
+ .web .tile .specs,.web .tile .specs small{font-size:11px}
+}
+/* 宽屏直接拖动原卡片，窄屏沿用紧凑的双列编辑器。 */
+#scopeBar{display:flex;gap:4px;border-radius:15px;background:#07172a73;padding:4px}
+#scopeBar button{border:0;flex:1;padding:0 5px;min-height:36px;background:none;font-size:14px}
+#scopeBar button[aria-pressed=true]{background:#c2e2ff30;box-shadow:inset 0 1px #fff2;color:#fff}
+#widgetName{font-weight:550}
+.tile>.widgetGrip,#moveLabel{display:none}
+.web.editingWidgets .columns{display:none}
+.web.editingWidgets main{filter:brightness(.58) saturate(.65);pointer-events:none}
+.web.editingWidgets #floorDock{opacity:.53;pointer-events:none}
+#homeShell.web.editingWidgets #layoutUI{
+ --space:calc(100% - var(--rail) - var(--dock) - 5 * var(--pad));
+ left:calc(var(--gutter) + 1.5 * var(--pad));right:calc(var(--dock) + 2.5 * var(--pad));top:50%;bottom:auto;
+ transform:translateY(-50%);margin:auto;width:min(422px,var(--space));max-height:calc(100% - 135px);height:max-content;
+ background:linear-gradient(144deg,#293e57ed,#0f2039f7);border-radius:25px;gap:15px;
+ padding:clamp(14px,1.55cqw,23px);backdrop-filter:blur(26px);box-shadow:0 18px 64px #0006,inset 0 1px 2px #fff2
+}
+.web.editingWidgets #layoutUI>div:first-child{justify-content:space-between}
+.web.editingWidgets #layoutUI>div:first-child button{order:0;font:20px system-ui}
+.web.editingWidgets #layoutUI>div:first-child button:before{display:none}
+.web.editingWidgets #applyLayout{background:#cfe8ff;color:#10263f;font-weight:580}
+#homeShell.web.editingWidgets .rail{scrollbar-width:thin;justify-content:flex-start;gap:clamp(7px,1.25cqh,16px)}
+#homeShell.web.editingWidgets .rail>.tile{height:clamp(51px,9.6cqh,110px);flex:none;overflow:hidden;padding:0;margin:0;border:0;border-radius:16px}
+#homeShell.web.editingWidgets .rail>.tile>.widgetGrip{justify-content:flex-start;padding:0 7%;gap:10px;height:100%;min-height:0}
+.web.editingWidgets .tile>.widgetGrip small{font-weight:500;font-size:11px;padding:4px 9px;border-radius:15px;background:#bcd5ff1c;color:#cde4fa;margin-left:auto}
+.web.editingWidgets .tile>.widgetGrip small.scoped{color:#ffd797;background:#fbc77b1a}
+.web.editingWidgets .tile>.widgetGrip[aria-pressed=true] small{color:#a7f2dc;background:#a1eae020}
+.web.editingWidgets .tile>.widgetGrip:focus-visible{outline-offset:-3px}
+.web.editingWidgets .rail.over{outline:2px solid #83ecd7;outline-offset:-2px}
+.web.editingWidgets .rail.atEnd{box-shadow:inset 0 -5px #8eefd4}
+.web.editingWidgets .tile>:not(.widgetGrip){opacity:.35;pointer-events:none}
+.web.editingWidgets .tile.otherFloor>:not(.widgetGrip){opacity:.19}
+.web.editingWidgets .tile>.widgetGrip,#homeShell #moveLabel{
+ display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:.04em;line-height:1.3;
+ color:#f0f8ff;background:#10253d96;border-radius:16px;cursor:grab;touch-action:none;
+ box-shadow:inset 0 0 0 1px #c0d8ef51;backdrop-filter:blur(4px)
+}
+.web.editingWidgets .tile>.widgetGrip{position:absolute;inset:0;width:100%;height:100%;padding:0;z-index:2;gap:7px;min-height:28px}
+.web.editingWidgets .tile>.widgetGrip:before{content:'';width:11px;height:18px;background:radial-gradient(circle,#bcd9ef 1.25px,transparent 1.55px) 0 0 / 5.5px 6px}
+.web.editingWidgets .tile>.widgetGrip:after{display:none}
+.web.editingWidgets .tile>.widgetGrip[aria-pressed=true]{background:#183f50ae;box-shadow:inset 0 0 0 2px #94f1da;color:#affde8}
+.web.editingWidgets .tile>.widgetGrip.dragging{opacity:.4}
+.web.editingWidgets .tile.before:before{content:'';position:absolute;inset:0 6px auto;height:4px;background:#8eefd4;border-radius:3px;z-index:5}
+#homeShell #moveLabel{position:absolute;transform:translate(-50%,-50%) rotate(-3deg);z-index:21;pointer-events:none;padding:14px 23px;background:#c5f9e9;box-shadow:0 8px 25px #0005;color:#123438}
+@container dashboard (max-width:1179px){
+ #homeShell.web.editingWidgets #layoutUI{gap:9px}
+}
