@@ -1,0 +1,12 @@
+node_modules/
+dist/
+private/
+.env*
+*.local.*
+*.log
+*.mp4
+*.jpeg
+*.jpg
+*.heic
+.DS_Store
+artifacts/
