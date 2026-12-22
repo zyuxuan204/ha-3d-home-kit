@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的家 · 离线模拟</title>
+<style>body{margin:0;background:#12243b;color:white;font:15px system-ui}openhome-scene{display:block;width:100vw;height:100dvh}</style>
+<openhome-scene></openhome-scene>
+<script src="/card.js"></script>
+<script type="module">
+import {demoLife} from '/demo/devices.js'
+const card=document.querySelector('openhome-scene')
+const bindings={},states={'sun.sun':{state:'below_horizon',attributes:{}},'weather.demo':{state:'partlycloudy',attributes:{temperature:22,humidity:57}}}
+for(let i=0;i<45;i++){
+ if([10,20].includes(i))continue
+ const domain=i>=40?'climate':i===18||i===19?'cover':i%2?'light':'switch'
+ const id=bindings[i]=domain+'.sample_'+i
+ const attrs=domain==='cover'?{current_position:50,supported_features:15}:domain==='climate'?{temperature:24,current_temperature:23,hvac_modes:['off','cool','heat'],supported_features:1,min_temp:16,max_temp:30}:{}
+ states[id]={state:domain==='cover'?'open':[0,1,15,21,37,38].includes(i)?'on':'off',attributes:attrs}
+}
+const h={connected:true,states,async callService(domain,action,args){
+ for(const id of [args.entity_id].flat()){
+  const item=states[id]
+  if(!item)throw Error('未模拟该设备')
+  if(['turn_on','turn_off'].includes(action))item.state=action.slice(5)
+  else if(action==='set_hvac_mode')item.state=args.hvac_mode
+  else if(action==='set_temperature')item.attributes.temperature=args.temperature
+  else if(action==='set_cover_position')item.attributes.current_position=args.position
+  else if(action==='open_cover'||action==='close_cover')item.state=action==='open_cover'?'open':'closed'
+  else throw Error('该操作未模拟')
+ }
+ card.hass=h
+}}
+demoLife(h)
+card.setConfig({demo:true,title:'模拟住宅',bindings,enable_control:true})
+card.hass=h
+</script></html>
